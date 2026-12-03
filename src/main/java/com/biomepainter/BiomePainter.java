@@ -82,7 +82,7 @@ public class BiomePainter implements ModInitializer {
         for (String name : new String[]{"atualizar", "update"}) {
             d.register(Commands.literal("biome")
                     .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                    .then(Commands.literal(name).executes(BiomePainter::updateBiome)));
+                    .then(Commands.literal(name).executes(c -> { try { return updateBiome(c); } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { throw e; } catch (Throwable t) { return report(c, t); } })));
         }
     }
 
@@ -175,6 +175,25 @@ public class BiomePainter implements ModInitializer {
     }
 
     private static int setBiome(CommandContext<CommandSourceStack> c, Holder.Reference<Biome> biome, boolean features)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        try {
+            return setBiomeImpl(c, biome, features);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw e;
+        } catch (Throwable t) {
+            return report(c, t);
+        }
+    }
+
+    private static int report(CommandContext<CommandSourceStack> c, Throwable t) {
+        t.printStackTrace();
+        StackTraceElement[] st = t.getStackTrace();
+        String where = st.length > 0 ? st[0].toString() : "?";
+        c.getSource().sendFailure(Component.literal("ERRO: " + t + " @ " + where));
+        return 0;
+    }
+
+    private static int setBiomeImpl(CommandContext<CommandSourceStack> c, Holder.Reference<Biome> biome, boolean features)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CommandSourceStack src = c.getSource();
         ServerPlayer player = src.getPlayerOrException();
