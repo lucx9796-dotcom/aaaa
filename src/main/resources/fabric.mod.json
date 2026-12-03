@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "biomepainter",
+  "version": "${version}",
+  "name": "Biome Painter",
+  "description": "Selecione uma area com /area pos1 e /area pos2 e troque o bioma inteiro com /biome set <bioma>.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.biomepainter.BiomePainter"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
